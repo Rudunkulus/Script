@@ -51,7 +51,6 @@ set vz_pid to pidLoop(0.1,0.5,0, -30, 30).
 // pitch
 set pitch_angle_pid to pidLoop(0.05,0,0.001,-1,1).
 
-set heading_old to 0.
 set dt_target to 1/20.
 set dt to dt_target.
 set t_old to 0.
@@ -123,7 +122,6 @@ until ch = "g" {
     set d_east to geoToDistance(lng_current, waypoints[0][1]).
     set heading_target_waypoint to 90-arcTan2(d_north, d_east).
     set distance_to_waypoint to sqrt(d_east^2 + d_north^2).
-    // print "heading_target: " + heading_target at (1,9).
 
     // get angle to next waypoint
     set d_north_next to geoToDistance(waypoints[0][0], waypoints[1][0]).
@@ -138,13 +136,6 @@ until ch = "g" {
         if distance_to_waypoint < distance_to_waypoint_treshold {
             // waypoints:remove(0).
             set heading_controller_type to 1.
-            // set heading_target to rwy_heading.
-            // if gamma < 0 {
-            //     set roll_angle_target to roll_angle_turn.
-            // } else {
-            //     set roll_angle_target to -roll_angle_turn.
-            // }
-            // dy_pid:reset().
         }
     }
 
@@ -158,17 +149,6 @@ until ch = "g" {
             set heading_target_waypoint to rwy_heading.
         }
     }
-    
-    
-    // // dy controller
-    // set dy_error to geoToDistance(lat_current, rwy_lat).
-    // set vy_target to dy_pid:update(time:seconds, dy_error).
-
-    // // vy "controller"
-    // set heading_diff_vy to headingDiff(heading_current, rwy_heading).
-    // set vy_current to ship:groundspeed * sin(heading_diff_vy).
-    // set heading_target_temp to -arcSin(max(min(vy_target/ship:groundspeed,1),-1))+rwy_heading.
-    // set heading_target_vy to wrapAngle(heading_target_temp,360).
 
     // heading controller
     if heading_controller_type = 0 {
@@ -206,17 +186,16 @@ until ch = "g" {
     set pitch_angle_pid:setpoint to pitch_angle_target.
     set pitch_cmd to pitch_angle_pid:update(time:seconds, pitch_angle_current).
     set ship:control:pitch to pitch_cmd.
+    
+    // // dy controller
+    // set dy_error to geoToDistance(lat_current, rwy_lat).
+    // set vy_target to dy_pid:update(time:seconds, dy_error).
 
-    // // radius
-    // set heading_rate to headingDiff(heading_old, heading_current) / dt.
-    // print "Heading rate: " + heading_rate at (1,10).
-    // if heading_rate < 0.0000001 {
-    //     print "Radius: inf           " at (1,9).
-    // } else {
-    //     set radius to abs(ship:groundspeed / tan(heading_rate)).
-    //     print "Radius: " + round(radius) at (1,9).
-    // }
-    // set heading_old to heading_current.
+    // // vy "controller"
+    // set heading_diff_vy to headingDiff(heading_current, rwy_heading).
+    // set vy_current to ship:groundspeed * sin(heading_diff_vy).
+    // set heading_target_temp to -arcSin(max(min(vy_target/ship:groundspeed,1),-1))+rwy_heading.
+    // set heading_target_vy to wrapAngle(heading_target_temp,360).
 
     // // update outputs
     if mod(counter,5) = 0 {
