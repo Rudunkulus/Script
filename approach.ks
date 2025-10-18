@@ -38,8 +38,8 @@ set heading_pid:setpoint to 0.
 set dy_pid to pidLoop(0.025,0.0001,0).
 set dy_pid:setpoint to 0.
 // vy
-set vz_pid to pidLoop(1,0,0, -roll_angle_max, roll_angle_max).
-set vz_pid:setpoint to rwy_lat.
+set vy_pid to pidLoop(1,0,0, -roll_angle_max, roll_angle_max).
+set vy_pid:setpoint to rwy_lat.
 // roll
 set roll_angle_pid to pidLoop(0.01,0,0.001,-1,1).
 set roll_angle_pid:setpoint to roll_angle_target.
